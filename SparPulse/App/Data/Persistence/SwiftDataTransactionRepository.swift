@@ -33,31 +33,4 @@ actor SwiftDataTransactionRepository: TransactionRepositoryProtocol {
 			try modelContext.save()
 		}
 	}
-
-	func fetchGoals() async throws -> [SavingsGoal] {
-		let descriptor = FetchDescriptor<SavingsGoalEntity>(
-			sortBy: [SortDescriptor(\.name, order: .forward)]
-		)
-		let entities = try modelContext.fetch(descriptor)
-		return entities.map { $0.toDomain() }
-	}
-
-	func saveGoal(_ goal: SavingsGoal) async throws {
-		let goalId = goal.id
-		let descriptor = FetchDescriptor<SavingsGoalEntity>(
-			predicate: #Predicate { $0.id == goalId }
-		)
-
-		if let existing = try modelContext.fetch(descriptor).first {
-			existing.name = goal.name
-			existing.targetAmount = goal.targetAmount
-			existing.currentAmount = goal.currentAmount
-			existing.deadline = goal.deadline
-		} else {
-			let newEntity = SavingsGoalEntity(from: goal)
-			modelContext.insert(newEntity)
-		}
-
-		try modelContext.save()
-	}
 }
