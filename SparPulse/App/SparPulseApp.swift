@@ -10,24 +10,20 @@ import SwiftData
 
 @main
 struct SparPulseApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-            SavingsGoalEntity.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+    private let dependencies: DependencyContainer
 
+    init() {
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            dependencies = try .live()
         } catch {
-            fatalError("Could not create ModelContainer: \(error)")
+            fatalError("Could not initialize SparPulse: \(error)")
         }
-    }()
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(dependencies: dependencies)
         }
-        .modelContainer(sharedModelContainer)
+        .modelContainer(dependencies.modelContainer)
     }
 }

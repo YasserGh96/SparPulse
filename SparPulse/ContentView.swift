@@ -9,6 +9,8 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
+    let dependencies: DependencyContainer
+
     @Environment(\.modelContext) private var modelContext
     @Query private var items: [Item]
 
@@ -56,6 +58,8 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+    if let dependencies = try? DependencyContainer.demo() {
+        ContentView(dependencies: dependencies)
+            .modelContainer(dependencies.modelContainer)
+    }
 }
