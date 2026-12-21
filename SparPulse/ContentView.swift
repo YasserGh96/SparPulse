@@ -2,15 +2,16 @@ import SwiftUI
 
 struct ContentView: View {
     let dependencies: DependencyContainer
-    @State private var model: DashboardViewModel?
+    @State private var model: TransactionsViewModel?
+    @State private var savings: SavingsViewModel?
     @State private var demo = false
     @State private var failed = false
     @State private var selected = 0
 
     var body: some View {
         Group {
-            if let model {
-                tabs(model)
+            if let model, let savings {
+                tabs(model, savings: savings)
             } else if failed {
                 ContentUnavailableView {
                     Label("Couldn’t load your data", systemImage: "exclamationmark.triangle")
@@ -32,13 +33,16 @@ struct ContentView: View {
             let transactions = try await source.transactions.fetchTransactions()
             let goals = try await source.savingsGoals.fetchGoals()
             guard !Task.isCancelled else { return }
-            model = DashboardViewModel(snapshot: FinanceSnapshot(transactions: transactions, goals: goals))
+            let snapshot = FinanceSnapshot(transactions: transactions, goals: goals)
+            savings = SavingsViewModel(repository: source.savingsGoals, goals: goals)
+            model = TransactionsViewModel(repository: source.transactions, snapshot: snapshot)
         } catch {
             if !Task.isCancelled { failed = true }
         }
     }
 
-    private func tabs(_ model: DashboardViewModel) -> some View {
+    private func tabs(_ transactions: TransactionsViewModel, savings: SavingsViewModel) -> some View {
+        let model = transactions.dashboard
         @Bindable var dashboard = model
         let data = model.fullHistory
         return TabView(selection: $selected) {
@@ -49,10 +53,13 @@ struct ContentView: View {
                             Label("SparPulse", systemImage: "waveform.path.ecg")
                                 .font(Pulse.heading).foregroundStyle(Pulse.accent)
                             Text("Your finances at a glance").font(Pulse.balance)
-                            Text("Explore six months of sample transactions and savings goals. Your own data stays separate.")
-                                .foregroundStyle(Pulse.muted)
-                            Button("Explore demo") { switchMode() }
+                            Button("Manage transactions") { selected = 1 }
                                 .buttonStyle(PulseButtonStyle())
+                            if !demo {
+                                Button("Explore demo") { switchMode() }
+                                Text("Sample data stays separate from your transactions.")
+                                    .font(Pulse.caption).foregroundStyle(Pulse.muted)
+                            }
                         }
                     } else {
                         Picker("Period", selection: $dashboard.selectedMonth) {
@@ -76,27 +83,10 @@ struct ContentView: View {
                 }
             }
             Tab("Transactions", systemImage: "list.bullet.rectangle", value: 1) {
-                page("Transactions") { activity(data.transactions) }
+                TransactionsView(model: transactions, demo: demo, exitDemo: switchMode)
             }
             Tab("Savings", systemImage: "target", value: 2) {
-                page("Savings") {
-                    if data.goals.isEmpty {
-                        ContentUnavailableView("No savings goals", systemImage: "target")
-                    }
-                    ForEach(data.goals) { goal in
-                        PulseCard {
-                            HStack {
-                                Text(goal.name).font(Pulse.heading)
-                                Spacer()
-                                Text(goal.progress, format: .percent.precision(.fractionLength(0)))
-                                    .foregroundStyle(Pulse.accent)
-                            }
-                            ProgressView(value: goal.progress)
-                            Text("\(goal.currentAmount, format: .currency(code: "EUR")) of \(goal.targetAmount, format: .currency(code: "EUR"))")
-                                .font(Pulse.caption).foregroundStyle(Pulse.muted)
-                        }
-                    }
-                }
+                SavingsView(model: savings, demo: demo, exitDemo: switchMode)
             }
             Tab("Exchange", systemImage: "arrow.left.arrow.right", value: 3) {
                 page("Exchange") { ExchangeCard(service: dependencies.exchangeRates) }
@@ -106,6 +96,7 @@ struct ContentView: View {
 
     private func switchMode() {
         model = nil
+        savings = nil
         selected = 0
         demo.toggle()
     }
