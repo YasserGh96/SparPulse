@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import SparPulse
 
+@MainActor
 struct FinanceSnapshotTests {
     @Test func calculatesRunningBalanceInPostingOrder() {
         let income = Transaction(title: "Salary", amount: 100, type: .income,

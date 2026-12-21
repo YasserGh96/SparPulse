@@ -35,6 +35,7 @@ struct TransactionsView: View {
                 ForEach(entries) { entry in
                     Button { draft = entry } label: {
                         TransactionRow(entry: entry)
+                            .accessibilityHint("Opens the transaction editor")
                     }
                     .buttonStyle(.plain)
                     .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
@@ -110,7 +111,9 @@ private struct TransactionEditor: View {
                 .pickerStyle(.segmented)
                 Section {
                     TextField("Title", text: $entry.title)
+                        .accessibilityIdentifier("transaction.title")
                     TextField("Amount in EUR", text: $amount)
+                        .accessibilityIdentifier("transaction.amount")
                         .keyboardType(.decimalPad)
                 } footer: {
                     if !amount.isEmpty && TransactionAmount.parse(amount) == nil {

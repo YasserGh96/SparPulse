@@ -11,7 +11,17 @@ struct DependencyContainer {
         try Self(inMemory: false)
     }
 
-    static func demo(_ sample: MockDataProvider = MockDataProvider()) throws -> Self {
+    #if DEBUG
+    static func emptyTestStore() throws -> Self {
+        try Self(inMemory: true)
+    }
+    #endif
+
+    static func demo() throws -> Self {
+        try demo(MockDataProvider())
+    }
+
+    static func demo(_ sample: MockDataProvider) throws -> Self {
         let dependencies = try Self(inMemory: true)
         let context = ModelContext(dependencies.modelContainer)
         for transaction in sample.transactions {

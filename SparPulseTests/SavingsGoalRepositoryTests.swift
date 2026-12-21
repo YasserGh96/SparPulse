@@ -3,6 +3,7 @@ import SwiftData
 import Testing
 @testable import SparPulse
 
+@MainActor
 struct SavingsGoalRepositoryTests {
     private let container: ModelContainer
 

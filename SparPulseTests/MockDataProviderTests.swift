@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import SparPulse
 
+@MainActor
 struct MockDataProviderTests {
     private func snapshot(_ date: Date) -> MockDataProvider {
         MockDataProvider(asOf: date, timeZone: .gmt)

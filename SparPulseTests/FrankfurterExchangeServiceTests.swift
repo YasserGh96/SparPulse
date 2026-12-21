@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import SparPulse
 
+@MainActor
 struct FrankfurterExchangeServiceTests {
     @Test func normalizesCurrenciesAndDecodesRates() async throws {
         let rates = try await fetch(symbols: ["usd", "gbp"])

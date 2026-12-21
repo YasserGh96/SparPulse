@@ -10,20 +10,39 @@ import SwiftData
 
 @main
 struct SparPulseApp: App {
-    private let dependencies: DependencyContainer
-
-    init() {
-        do {
-            dependencies = try .live()
-        } catch {
-            fatalError("Could not initialize SparPulse: \(error)")
-        }
-    }
+    @State private var dependencies: DependencyContainer?
+    @State private var failed = false
 
     var body: some Scene {
         WindowGroup {
-            ContentView(dependencies: dependencies)
+            if let dependencies {
+                ContentView(dependencies: dependencies)
+                    .modelContainer(dependencies.modelContainer)
+            } else if failed {
+                ContentUnavailableView {
+                    Label("Couldn’t open your data", systemImage: "externaldrive.badge.exclamationmark")
+                } description: {
+                    Text("Check your available storage and try again. Your data hasn’t been reset.")
+                } actions: {
+                    Button("Try again") { openStore() }
+                }
+            } else {
+                ProgressView("Opening SparPulse…").task { openStore() }
+            }
         }
-        .modelContainer(dependencies.modelContainer)
+    }
+
+    private func openStore() {
+        do {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-emptyTestStore") {
+                dependencies = try .emptyTestStore()
+                return
+            }
+            #endif
+            dependencies = try .live()
+        } catch {
+            failed = true
+        }
     }
 }

@@ -1,19 +1,15 @@
-//
-//  SparPulseTests.swift
-//  SparPulseTests
-//
-//  Created by Yasser Ghannam on 06.12.26.
-//
-
+import Foundation
 import Testing
 @testable import SparPulse
 
-struct SparPulseTests {
-
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-        // Swift Testing Documentation
-        // https://developer.apple.com/documentation/testing
+@MainActor
+struct SavingsGoalTests {
+    @Test func progressStaysWithinBounds() {
+        var goal = SavingsGoal(name: "Travel", targetAmount: 0)
+        #expect(goal.progress == 0)
+        goal.targetAmount = 100
+        goal.currentAmount = 120
+        #expect(goal.progress == 1)
+        #expect(goal.remainingAmount == 0)
     }
-
 }

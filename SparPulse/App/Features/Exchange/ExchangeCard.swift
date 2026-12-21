@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ExchangeCard: View {
     @State private var model: ExchangeViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var editing: Bool
 
     init(service: any ExchangeRateServiceProtocol) {
@@ -43,7 +44,10 @@ struct ExchangeCard: View {
                 }
             }
             .font(Pulse.balance).monospacedDigit().foregroundStyle(Pulse.accent)
-            .minimumScaleFactor(0.6)
+            .contentTransition(reduceMotion ? .identity : .numericText())
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: model.result)
+            .accessibilityLabel("Converted amount")
+            .accessibilityValue(model.result?.formatted(.currency(code: model.destination)) ?? String(localized: "Unavailable"))
             if let rate = model.rate {
                 Text("1 \(model.source) = \(rate, format: .number.precision(.fractionLength(0...6))) \(model.destination)")
                     .font(.headline)

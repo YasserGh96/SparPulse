@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SavingsView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: SavingsViewModel
     let demo: Bool
     let exitDemo: () -> Void
@@ -74,7 +75,9 @@ struct SavingsView: View {
             Text("\(goal.currentAmount, format: .currency(code: "EUR")) of \(goal.targetAmount, format: .currency(code: "EUR"))")
                 .font(.headline).monospacedDigit()
             ProgressView(value: goal.progress)
-                .accessibilityLabel(goal.name)
+                .accessibilityLabel("Progress for \(goal.name)")
+                .accessibilityValue(Text(goal.progress, format: .percent.precision(.fractionLength(0))))
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: goal.progress)
             if let deadline = goal.deadline {
                 Text("Target date: \(deadline, format: .dateTime.day().month().year())")
                     .font(Pulse.caption).foregroundStyle(Pulse.muted)
@@ -102,5 +105,6 @@ struct GoalDraft: Identifiable {
     if let source = try? DependencyContainer.demo() {
         SavingsView(model: SavingsViewModel(repository: source.savingsGoals, goals: MockDataProvider().goals),
                     demo: true, exitDemo: {})
+            .tint(Pulse.accent)
     }
 }

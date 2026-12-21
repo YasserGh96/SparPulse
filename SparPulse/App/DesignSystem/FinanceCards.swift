@@ -32,9 +32,12 @@ struct BalanceCard: View {
             Chart {
                 ForEach(data.history) { point in
                     AreaMark(x: .value("Date", point.date), y: .value("Balance", point.balance))
+                        .accessibilityHidden(true)
                         .foregroundStyle(LinearGradient(colors: [Pulse.violet.opacity(0.4), .clear],
                                                          startPoint: .top, endPoint: .bottom))
                     LineMark(x: .value("Date", point.date), y: .value("Balance", point.balance))
+                        .accessibilityLabel(Text(point.date, format: .dateTime.day().month(.wide).year()))
+                        .accessibilityValue(Text(point.balance, format: .currency(code: "EUR")))
                         .foregroundStyle(Pulse.violet)
                         .lineStyle(StrokeStyle(lineWidth: 2.5, lineJoin: .round))
                 }
@@ -81,11 +84,15 @@ struct BalanceCard: View {
 
 struct TransactionRow: View {
     let entry: Transaction
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         let income = entry.type == .income
         let color = income ? Pulse.income : Pulse.expense
-        HStack(spacing: Pulse.unit) {
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Pulse.unit))
+            : AnyLayout(HStackLayout(spacing: Pulse.unit))
+        layout {
             Image(systemName: income ? "arrow.down.left" : "arrow.up.right")
                 .frame(width: 36, height: 36)
                 .background(color.opacity(0.12), in: Circle())
@@ -96,12 +103,15 @@ struct TransactionRow: View {
                 Text(entry.date, format: .dateTime.day().month().year())
                     .font(.caption).foregroundStyle(Pulse.muted)
             }
-            Spacer()
+            if !textSize.isAccessibilitySize { Spacer() }
             Text(income ? entry.amount : -entry.amount, format: .currency(code: "EUR"))
                 .font(.subheadline.bold()).foregroundStyle(color)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(Pulse.inset)
         .background(Pulse.surface, in: RoundedRectangle(cornerRadius: Pulse.radius))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(entry.title))
+        .accessibilityValue(Text("\(income ? String(localized: "Income") : String(localized: "Expense")), \(entry.amount, format: .currency(code: "EUR")), \(entry.date, format: .dateTime.day().month(.wide).year())"))
     }
 }

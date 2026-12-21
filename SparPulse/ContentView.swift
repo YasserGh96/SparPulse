@@ -6,6 +6,8 @@ struct ContentView: View {
     @State private var savings: SavingsViewModel?
     @State private var demo = false
     @State private var failed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var selected = 0
 
     var body: some View {
@@ -19,7 +21,7 @@ struct ContentView: View {
                     Button("Try again") { Task { await load() } }
                 }
             } else {
-                ProgressView()
+                ProgressView("Loading your data…")
             }
         }
         .tint(Pulse.accent)
@@ -73,9 +75,13 @@ struct ContentView: View {
                         .background(Pulse.surface, in: Capsule())
                         BalanceCard(data: model.dashboard, monthly: model.selectedMonth != nil)
                             .id(model.selectedMonth)
-                        HStack {
+                            .transition(.opacity)
+                        let layout = textSize.isAccessibilitySize
+                            ? AnyLayout(VStackLayout(alignment: .leading))
+                            : AnyLayout(HStackLayout())
+                        layout {
                             Text("Recent activity").font(Pulse.heading)
-                            Spacer()
+                            if !textSize.isAccessibilitySize { Spacer() }
                             Button("All transactions") { selected = 1 }
                         }
                         activity(Array(model.dashboard.transactions.prefix(4)))
@@ -108,6 +114,7 @@ struct ContentView: View {
                 LazyVStack(alignment: .leading, spacing: Pulse.inset) {
                     content()
                 }
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: model?.dashboard.selectedMonth)
                 .frame(maxWidth: 680)
                 .padding(Pulse.inset)
                 .frame(maxWidth: .infinity)
@@ -115,8 +122,8 @@ struct ContentView: View {
             .background(Pulse.background)
             .navigationTitle(title)
             .toolbar {
-                if demo {
-                    Button("Exit demo") { switchMode() }
+                if demo || model?.dashboard.fullHistory.transactions.isEmpty == false {
+                    Button(demo ? "Exit demo" : "Explore demo") { switchMode() }
                 }
             }
         }
@@ -143,5 +150,12 @@ struct ContentView: View {
 #Preview("Light") {
     if let source = try? DependencyContainer.demo() {
         ContentView(dependencies: source).preferredColorScheme(.light)
+    }
+}
+
+#Preview("Large text") {
+    if let source = try? DependencyContainer.demo() {
+        ContentView(dependencies: source)
+            .dynamicTypeSize(.accessibility2)
     }
 }

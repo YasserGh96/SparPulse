@@ -1,43 +1,41 @@
-//
-//  SparPulseUITests.swift
-//  SparPulseUITests
-//
-//  Created by Yasser Ghannam on 06.12.26.
-//
-
 import XCTest
+import XCUIAutomation
 
+@MainActor
 final class SparPulseUITests: XCTestCase {
-
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
+    private func launch() -> XCUIApplication {
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
-    @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
         let app = XCUIApplication()
+        app.launchArguments = ["-emptyTestStore", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
+        XCTAssertTrue(app.buttons["Explore demo"].waitForExistence(timeout: 10))
+        return app
     }
 
-    @MainActor
-    func testLaunchPerformance() throws {
-        // This measures how long it takes to launch your application.
-        measure(metrics: [XCTApplicationLaunchMetric()]) {
-            XCUIApplication().launch()
-        }
+    func testDemoReturnsToEmptyStore() {
+        let app = launch()
+        app.buttons["Explore demo"].tap()
+        XCTAssertTrue(app.buttons["All transactions"].waitForExistence(timeout: 8))
+        app.buttons["All transactions"].tap()
+        XCTAssertTrue(app.navigationBars["Transactions"].waitForExistence(timeout: 5))
+        app.buttons["Exit demo"].tap()
+        XCTAssertTrue(app.buttons["Manage transactions"].waitForExistence(timeout: 5))
+    }
+
+    func testSaveTransactionUpdatesHome() {
+        let app = launch()
+        app.buttons["Manage transactions"].tap()
+        app.buttons["Add your first transaction"].tap()
+        let title = app.textFields["transaction.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        title.tap()
+        title.typeText("Bookshop")
+        let amount = app.textFields["transaction.amount"]
+        amount.tap()
+        amount.typeText("25")
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Bookshop"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Home"].tap()
+        XCTAssertTrue(app.staticTexts["Bookshop"].waitForExistence(timeout: 5))
     }
 }
