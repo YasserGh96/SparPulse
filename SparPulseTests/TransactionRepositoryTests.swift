@@ -27,8 +27,8 @@ struct TransactionRepositoryTests {
                                  isRecurring: true)
         let groceries = Transaction(title: "REWE", amount: 54.23, type: .expense,
                                     category: .groceries, date: Date(timeIntervalSince1970: 200))
-        try await store.addTransaction(salary)
-        try await store.addTransaction(groceries)
+        try await store.saveTransaction(salary)
+        try await store.saveTransaction(groceries)
 
         let saved = try await repository().fetchTransactions()
         #expect(saved == [groceries, salary])
@@ -39,8 +39,8 @@ struct TransactionRepositoryTests {
         let first = Transaction(title: "Train", amount: 30, type: .expense, category: .transport)
         let second = Transaction(title: first.title, amount: first.amount, type: first.type,
                                  category: first.category, date: first.date)
-        try await store.addTransaction(first)
-        try await store.addTransaction(second)
+        try await store.saveTransaction(first)
+        try await store.saveTransaction(second)
         try await store.deleteTransaction(id: first.id)
         try await store.deleteTransaction(id: first.id)
 

@@ -9,6 +9,6 @@ import Foundation
 
 protocol TransactionRepositoryProtocol: Sendable {
 	func fetchTransactions() async throws -> [Transaction]
-	func addTransaction(_ transaction: Transaction) async throws
+	func saveTransaction(_ transaction: Transaction) async throws
 	func deleteTransaction(id: UUID) async throws
 }
