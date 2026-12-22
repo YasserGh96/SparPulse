@@ -1,0 +1,38 @@
+name: iOS tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run unit and UI tests
+        run: |
+          xcodebuild test \
+            -project SparPulse.xcodeproj \
+            -scheme SparPulse \
+            -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
+            -parallel-testing-enabled NO \
+            -resultBundlePath SparPulse.xcresult
+      - name: Save failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SparPulse-test-results
+          path: SparPulse.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
